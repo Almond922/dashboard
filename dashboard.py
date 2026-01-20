@@ -9,6 +9,7 @@ import os
 import numpy as np
 
 
+
 st.set_page_config(page_title="LLM Scaling Laws Dashboard", layout="wide", initial_sidebar_state="expanded")
 
 
@@ -41,10 +42,20 @@ if model_names:
         model_sizes[m] = size
 
 # --- Sidebar Navigation with Icons ---
-st.sidebar.title("⚡ LLM Scaling Dashboard")
+
+
+
+# --- Game-like Scoreboard Sidebar ---
+st.sidebar.title("🎮 LLM Energy Game Dashboard")
+st.sidebar.markdown("---")
+score = st.sidebar.number_input("🏆 Efficiency Score", min_value=0, value=0, step=1, key="score")
+level = st.sidebar.slider("Level", 1, 10, 1, key="level")
+st.sidebar.progress(level / 10)
+st.sidebar.markdown("---")
 page = st.sidebar.radio(
     "Go to",
     [
+        "🏁 Play Simulation",
         "📊 Model Comparison",
         "📈 Scaling Graphs",
         "🔮 Prediction Calculator",
@@ -53,8 +64,51 @@ page = st.sidebar.radio(
     ]
 )
 
+
+
+
+# --- Play Simulation (Game-like Main Page) ---
+if page.startswith("🏁"):
+    st.title("🏁 LLM Energy Efficiency Simulator")
+    st.markdown("Welcome to the LLM Energy Game! Adjust the sliders and try to maximize your efficiency score.")
+    st.markdown("---")
+    # Interactive widgets
+    col1, col2 = st.columns(2)
+    with col1:
+        model_size = st.slider("Model Size (B)", 1, 70, 7)
+        prompts = st.number_input("Number of Prompts", min_value=1, value=10)
+        batch = st.number_input("Batch Size", min_value=1, value=1)
+    with col2:
+        power = st.slider("Power Draw (W)", 10, 100, 32)
+        runtime = st.slider("Runtime (s)", 1, 600, 60)
+    # Game logic (simple example)
+    total_energy = power * runtime
+    efficiency = int(10000 / (model_size * power * batch))
+    # Animated metric cards
+    st.metric("Total Energy (J)", f"{total_energy}")
+    st.metric("Efficiency Score", f"{efficiency}")
+    # Achievement banner
+    if efficiency > 100:
+        st.success(f"🎉 Achievement Unlocked: Efficient Operator! Score: {efficiency}")
+        st.balloons()
+    elif efficiency < 20:
+        st.error(f"⚠️ Inefficient! Try lowering model size, power, or batch size.")
+    # Progress bar for efficiency
+    st.progress(min(efficiency, 100) / 100)
+    # Update sidebar score
+    st.sidebar.write(f"Current Score: {efficiency}")
+    st.sidebar.write(f"Total Energy: {total_energy} J")
+    st.sidebar.write(f"Prompts: {prompts}")
+    st.sidebar.write(f"Batch Size: {batch}")
+    st.sidebar.write(f"Model Size: {model_size}B")
+    st.sidebar.write(f"Power: {power}W")
+    st.sidebar.write(f"Runtime: {runtime}s")
+    st.sidebar.write(f"Level: {level}")
+    st.sidebar.write("---")
+    st.info("Tip: Try to maximize your score by tuning the sliders!")
+
 # --- 1. Model Comparison Panel ---
-if page.startswith("📊"):
+elif page.startswith("📊"):
     st.title("Model Comparison Panel")
     if not model_names:
         st.warning("No CSV files found in data/. Please add your datasets.")
@@ -102,6 +156,7 @@ if page.startswith("📊"):
             comp_df = pd.concat([comp_df, pd.DataFrame([row])], ignore_index=True)
         comp_df = comp_df.set_index("Model")
         st.dataframe(comp_df)
+
 
 # --- 2. Interactive Scaling Graphs ---
 elif page.startswith("📈"):
